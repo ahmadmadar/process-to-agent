@@ -1438,3 +1438,43 @@ Decisions are the consultant's, given 2026-12-03. Claude drafted the rejected op
 - **Rejected options:** (a) Leave client time out (it hides the handover cost). (b) A single lump sum with no breakdown (it can't be defended to the CFO).
 - **Rationale:** The handover is a real client cost; a build-up by role can be challenged line by line.
 - **Citations:** T2:L24, T2:L44; E1, E2, E4, D5e, G8b, G9b; BC9, BC13
+
+## CFO defence rulings (Day 3): BC17 to BC21
+
+Given by the consultant in the CFO session (T4). Rejected options and rationale drafted by Claude, awaiting confirmation. Record: `engagement/04-business-case/cfo-qa.md`.
+
+### BC17. Ask reduced to process changes plus a time study
+
+- **Decision:** Approve the process changes on their cash case; fund only the time study. Decide on the build later
+- **Rejected options:** Ask for the build or pilot now
+- **Rationale:** Agent savings are capacity, not cash, and handling time is unmeasured
+- **Citations:** T4:L18, L24–L25
+
+### BC18. Permanent control at or below $10,000
+
+- **Decision:** Post-payment finance audit (random and targeted), and an invoice match to BOL and shipment record on every claim. Removal of pre-approval at or below $10,000 depends on the audit proposal
+- **Rejected options:** Remove pre-approval with no replacement
+- **Rationale:** Invoice matching cannot catch a forged invoice
+- **Citations:** T4:L6–L7
+
+### BC19. Exit criteria
+
+- **Decision:** The four criteria in cfo-qa.md
+- **Rejected options:** No fixed stop condition
+- **Rationale:** Each is fixed before the work starts
+- **Citations:** T4:L24
+
+### BC20. Model changes
+
+- **Decision:** Ramp, error cost inside savings, audit hours deducted, capacity separated from cash, itemised run cost
+- **Rejected options:** Defend the 13-month figure
+- **Rationale:** It assumes full benefit from month one
+- **Citations:** T4:L14–L20
+
+### BC21. Goodwill guard
+
+- **Decision:** Account-manager claim payments end. No goodwill gesture against an open claim or in place of a claim payment; coded separately; finance enforces
+- **Rejected options:** A separate code with no guard
+- **Rationale:** Otherwise early payment returns under another code
+- **Citations:** T4:L26–L29
+
