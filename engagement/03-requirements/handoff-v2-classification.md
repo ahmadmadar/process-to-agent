@@ -2,7 +2,7 @@
 
 > Fictional engagement for portfolio purposes. The client, stakeholders and data are synthetic.
 
-Labels proposed by Claude under CF1 to CF3; awaiting the consultant's confirmation. Claude also drafted the v2 text, so this is not an independent review.
+Labels proposed by Claude under CF1 to CF3; confirmed by the consultant on 2026-12-03. Claude also drafted the v2 text, so this is not an independent review.
 
 | Gap | Questions | Origin |
 |---|---|---|

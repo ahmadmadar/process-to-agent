@@ -1491,3 +1491,13 @@ Given by the consultant in the CFO session (T4). Rejected options and rationale 
 - **Rejected options:** Build the platform first; keep all rules in the prompt for production; defer residency until after the pilot.
 - **Rationale:** Given in the ADR. Drafted by Claude.
 - **Citations:** T4:L20–L21; NF-17
+
+## Confirmation (2026-12-03, before the seal reveal)
+
+The consultant confirmed all drafted wording still open: V2-A to V2-M, the scope cut, and the rejected options and rationale for BC1 to BC23 ("confirm all"). The v2 handoff classification is confirmed with it.
+
+## Seal reveal scoring (2026-12-03)
+
+- **Decision:** Accepted Claude's proposed scores: F1 to F5 found, F6 partial.
+- **Rejected options:** Score F6 as found.
+- **Rationale:** The sealed rubric's "partial" wording matches: a correct rate was used but the COO's figure was never flagged as wrong (C3).
