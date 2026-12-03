@@ -1295,3 +1295,120 @@ Claude proposed each ruling on a single sheet; the consultant accepted all witho
 - **Decision:** The `claims-agent` Skill and the eval stay on v1 (an exception to the rule that the Skill follows the current requirements). No threshold calibration or repeat runs. Claude drafts the ADR and exec memo from the consultant's decisions.
 - **Rejected options:** Updating the Skill and rerunning the eval on v2.
 - **Rationale:** Fixed time limit for closing. Spike results are labelled v1.
+
+## Business case rulings (Day 3): BC1 to BC14
+
+Decisions are the consultant's, given 2026-12-03. Claude drafted the rejected options, and the rationale where the consultant gave none; awaiting confirmation. Derived values are computed in `engagement/04-business-case/model.py`.
+
+### BC1. ROI structure, horizon and headline
+
+- **Label:** SOURCED (streams); ASSUMPTION (3 years, 10%)
+- **Decision:** Two benefit streams, never combined without the split: process savings (agent-independent, all claims) and agent labour savings (damage and shortage). Headline is payback in months; NPV is secondary. Horizon 3 years at 10% until the CFO supplies a hurdle rate
+- **Rejected options:** One combined benefit line; NPV as headline
+- **Rationale:** Process savings would be claimed as the agent's
+- **Citations:** E1, E2, E6a, C4, E4, E5, S1; Q1, Q2
+
+### BC2. Handling time today
+
+- **Label:** SOURCED
+- **Decision:** 180 minutes per claim, single value; sensitivity 120 to 240
+- **Rejected options:** A range with no source
+- **Rationale:** It is the only figure held. It is an untimed estimate and excludes finance
+- **Citations:** T2:L66
+
+### BC3. Autonomous review minutes
+
+- **Label:** ASSUMPTION
+- **Decision:** 5 / 10 / 15
+- **Rejected options:** Zero review time
+- **Rationale:** Every autonomous decision is reviewed in the pilot
+- **Citations:** G8b
+
+### BC4. Sign-off minutes
+
+- **Label:** ASSUMPTION
+- **Decision:** 30 / 45 / 60
+- **Rejected options:** Using today's 180
+- **Rationale:** Draft, letter and filing package are prepared; chasing is automated
+- **Citations:** G7a, G8a, E5
+
+### BC5. Escalation minutes
+
+- **Label:** ASSUMPTION
+- **Decision:** 120 / 180 / 240
+- **Rejected options:** A saving in the base case
+- **Rationale:** Conservative: base equals today's handling time; the agent gives a fact pack only
+- **Citations:** G7b; T2:L66
+
+### BC6. Route shares
+
+- **Label:** ASSUMPTION
+- **Decision:** Autonomous: 0 / half of eligible / rules-eligible share (Q22). Escalation: Q26 share. The rest is sign-off
+- **Rejected options:** Shares from the eval sample
+- **Rationale:** The sample is stratified. Zero matches the spike, which sent no claim autonomous. Escalation share is a floor
+- **Citations:** Q22, Q26; spike/metrics.md
+
+### BC7. Build effort
+
+- **Label:** ASSUMPTION
+- **Decision:** 4 / 8 / 12 person-weeks
+- **Rejected options:** Treating the prototype as production-ready
+- **Rationale:** Integrations with tracker, email and finance are unbuilt
+- **Citations:** v1 README, Out of scope
+
+### BC8. Run cost
+
+- **Label:** ASSUMPTION
+- **Decision:** 15% / 17.5% / 20% of build per year, plus Sonnet tokens on all claims at 2 evaluations per claim
+- **Rejected options:** Tokens only
+- **Rationale:** Maintenance rule of thumb; the spike measured 2 evaluations
+- **Citations:** spike/metrics.md; Q1, Q2
+
+### BC9. Loaded cost per staff hour
+
+- **Label:** ASSUMPTION (proxy wage); SOURCED (loading share)
+- **Decision:** Proxy wage p25, median, p75 of 18.66, 22.55, 27.61 USD divided by LOADING_DIVISOR 0.70. One blended rate; overheads excluded
+- **Rejected options:** A separate lead rate now; adding overheads
+- **Rationale:** Proxy occupation, national, 2023 wages; it errs low, which understates savings. The CFO replaces it. Add a lead rate weighted by escalation share if challenged
+- **Citations:** https://www.bls.gov/oes/2023/may/oes439041.htm (the consultant's /Current/ link returned 404); https://www.bls.gov/opub/ted/2026/compensation-costs-for-private-industry-workers-averaged-46-89-per-hour-worked-in-june-2026.htm; A3, A4
+
+### BC10. Day rate
+
+- **Label:** SOURCED (wage); ASSUMPTION (markups, 8 h, 5 days)
+- **Decision:** In-house = 63.59 / 0.70 x 8. Conservative uses 2.5x (premium), base 1.5x (consultancy), optimistic 1.0x (in-house)
+- **Rejected options:** A single in-house rate
+- **Rationale:** The markups express build versus buy
+- **Citations:** https://www.bls.gov/oes/2023/May/oes151252.htm
+
+### BC11. Effort unit, team and handover
+
+- **Label:** ASSUMPTION
+- **Decision:** Cost = person-weeks x 5 x day rate. Team 1 FDE plus 0.5 AI lead consultant, used for timeline only. Client handover is a separate line at the loaded rate; CLIENT_HANDOVER_HOURS is UNSET
+- **Rejected options:** Elapsed weeks as the cost unit; dropping the handover line
+- **Rationale:** Effort drives cost; team size drives the pilot start date
+- **Citations:** Consultant input
+
+### BC12. Clean-POD recovery rate
+
+- **Label:** SOURCED (observed rate); ASSUMPTION (0.5 haircut)
+- **Decision:** Conservative 0.5 x observed; base and optimistic observed
+- **Rejected options:** POD-exception rate as ceiling
+- **Rationale:** The haircut covers selection bias and tests whether the case survives if the rate is half wrong. Pending answers count as zero
+- **Citations:** Q18, Q23; E6a
+
+### BC13. Scenario pairing
+
+- **Label:** ASSUMPTION
+- **Decision:** Conservative = low benefits and high costs; optimistic the reverse; base all base values
+- **Rejected options:** Pairing by the word low
+- **Rationale:** Scenarios must be directionally consistent
+- **Citations:** Consultant input
+
+### BC14. Recovery composition and model gaps
+
+- **Label:** SOURCED (Q23 to Q25); ASSUMPTION (insurer value)
+- **Decision:** Conservative: clean-POD. Base: plus account-manager gap. Optimistic: plus insurer case, 35,296 above the assumed deductible, once in year 1, with NLC-26-0169 removed from Q24 in that case. Duplicate write-off excluded. Pre-approval and intake savings unquantified
+- **Rejected options:** Full paid amount for the insurer case; using the 9,400 combined duplicate figure
+- **Rationale:** The written-off amount is not sourced; no time or cost inputs exist for pre-approval or intake
+- **Citations:** Q23, Q24, Q25; G9b; T2:L66, T2:L68; T2:L16
+

@@ -369,3 +369,57 @@ Claims denied as "outside customer filing window": 12.
 | C009 | 2 | 5, 5 | 21 | 19 |
 
 "Separates" means every denied claim's gap is longer than every other claim's gap on that basis. Dates are as released; the system holds no contract terms (release 2 §2, `cold_chain_customer`).
+
+## Q22. Rules-eligible share for the autonomous tier (R15; ceiling)
+
+| Check (cumulative) | Claims | Share of all |
+|---|---|---|
+| All damage and shortage claims | 363 | 100% |
+| Not on reefer equipment | 315 | 87% |
+| Claimed amount ≤ $10,000 | 289 | 80% |
+| Documents complete within 14 days of receipt | 220 | 61% |
+| No prior payment on the same shipment | 220 | 61% |
+
+| Historical outcome of eligible claims (reference, not a filter) | Claims |
+|---|---|
+| approved | 164 |
+| partially_approved | 32 |
+| denied | 24 |
+
+This is a ceiling. The rubric and confidence gates are untested on released data, and the release holds no cold-chain list, expedite requests or temperature allegations.
+
+## Q23. Clean-POD shortages paid and never filed (E6a; Q18)
+
+| Measure | Value |
+|---|---|
+| Paid clean-POD shortages never filed | 44 |
+| Amount paid on them, 6 months | $190,192 |
+| Filed clean-POD shortage recovery rate (recovered ÷ paid) | 50.2% |
+| Paid × filed rate, 6 months | $95,513 |
+| …annualised | $191,027 |
+
+## Q24. Account-manager recovery gap (C4, E4; Q11)
+
+| Measure | Value |
+|---|---|
+| Account-manager paid amount, 6 months | $154,789 |
+| Claims-team recovered ÷ paid (all paid) | 29.4% |
+| Account-manager recovered ÷ paid (all paid) | 2.8% |
+| Paid × rate gap, 6 months | $41,218 |
+| …annualised | $82,437 |
+| Of account-manager paid amount, NLC-26-0169 | $60,296 |
+
+## Q25. The declined-cover case (G9b; Q12)
+
+| Claim | Claimed | Paid | Recovered | Paid minus assumed deductible |
+|---|---|---|---|---|
+| NLC-26-0169 | $60,296 | $60,296 | $0 | $35,296 |
+
+## Q26. Claims that escalate on triggers the release holds (R1, R4)
+
+| Measure | Value |
+|---|---|
+| Reefer or claimed above the assumed deductible | 58 |
+| Share of damage and shortage claims | 16% |
+
+A floor: cold-chain, expedite and non-reefer temperature allegations are not in the release. Reefer equipment stands in for R1.
