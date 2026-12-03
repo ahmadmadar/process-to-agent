@@ -54,7 +54,7 @@ Targets and scoring method: [`docs/scoring.md`](docs/scoring.md).
 | **Done** | Day 1 discovery and redesign. Requirements v1 (frozen). Cold-FDE test on v1, classified. Claims-agent Skill. Two-model eval run |
 | **Not done** | Requirements v2 and the cold-FDE rerun. Business case, CFO defence, platform ADR, exec memo |
 | **Sealed** | Hashed on Day 1 in commit `edb23fe` (tag `seal-day1`), [`SEAL.sha256`](SEAL.sha256). Not opened. The reveal and scoring come after the business case |
-| **Open for the consultant** | Rule on EG1 (covered by cluster B of the classification) |
+| **Open for the consultant** | Rulings on clusters A, C, K and the other cold-FDE gaps, then v2. EG1 and cluster B ruled 2026-11-24 |
 
 Branch `day2/requirements`. Planted findings, v2 gap count and ROI results are pending.
 
@@ -162,7 +162,7 @@ has the numbers and the full done and not-done list.
 - [x] [Cold-FDE handoff test on v1](engagement/03-requirements/handoff-v1.md): 56 questions, [classified](engagement/03-requirements/handoff-v1-classification.md): 19 real-gap questions, 12 distinct gaps
 - [x] `claims-agent` Skill, eval harness and two-model run: [`spike/metrics.md`](spike/metrics.md)
 - [x] Model recommendation: [`spike/results.md`](spike/results.md)
-- [ ] Rule on EG1
+- [x] Rule on EG1 (with cluster B)
 - [ ] Confidence-threshold calibration (inputs in [`spike/metrics.md`](spike/metrics.md))
 - [ ] Requirements v2 and second handoff test (tag `requirements-v2`)
 
