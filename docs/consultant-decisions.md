@@ -1478,3 +1478,16 @@ Given by the consultant in the CFO session (T4). Rejected options and rationale 
 - **Rationale:** Otherwise early payment returns under another code
 - **Citations:** T4:L26–L29
 
+### BC22. Defer the post-defence model changes
+
+- **Decision:** M1 to M7 are agreed and not made. Current figures are labelled pre-defence, no ramp.
+- **Rejected options:** Rebuild the model now with new inputs for M1 to M4 and M7.
+- **Rationale:** Time limit on closing. Drafted by Claude, awaiting confirmation.
+- **Citations:** `engagement/04-business-case/cfo-qa.md`; BC20
+
+### BC23. Platform ADR
+
+- **Decision:** Claude proposed six platform decisions; the consultant accepted them without changes (`engagement/05-readout/platform-adr.md`).
+- **Rejected options:** Build the platform first; keep all rules in the prompt for production; defer residency until after the pilot.
+- **Rationale:** Given in the ADR. Drafted by Claude.
+- **Citations:** T4:L20–L21; NF-17

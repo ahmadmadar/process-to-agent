@@ -193,6 +193,7 @@ def sensitivity():
 
 
 NOTES = [
+    "PRE-DEFENCE FIGURES: no ramp. CFO changes M1 to M7 are agreed and not made (cfo-qa.md, BC22).",
     "Client, claims and data are fictional.",
     "Handover hours exclude G8b autonomous reviews, which are in review minutes.",
     "Process savings do not depend on the agent. Judge the agent on the agent-only rows.",
