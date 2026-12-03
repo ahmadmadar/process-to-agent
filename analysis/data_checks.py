@@ -27,6 +27,7 @@ DEDUCTIBLE_ASSUMED = 25_000
 APPROVAL_LINE = 10_000  # T2:L14, T2:L62
 COO_AUTONOMY_LINE = 50_000  # T1:L12
 INSURER_NOTICE_DAYS = 30  # T2:L16
+FALLBACK_DEADLINE_DAYS = 14  # P2
 
 
 def d(s):
@@ -465,12 +466,95 @@ def q_filing_window(claims):
     ])
 
 
+def q_rules_eligible(claims):
+    checks = [
+        ("Not on reefer equipment", lambda c: c["reefer_flag"] == "N"),
+        (f"Claimed amount ≤ {money(APPROVAL_LINE)}", lambda c: c["amount_claimed"] <= APPROVAL_LINE),
+        (f"Documents complete within {FALLBACK_DEADLINE_DAYS} days of receipt",
+         lambda c: bool(c["docs_completed_at"]) and days(c["received_at"], c["docs_completed_at"]) <= FALLBACK_DEADLINE_DAYS),
+        ("No prior payment on the same shipment", lambda c: c["prior_payment_same_shipment"] == "N"),
+    ]
+    group, rows = claims, [("All damage and shortage claims", len(claims), pct(len(claims), len(claims)))]
+    for label, test in checks:
+        group = [c for c in group if test(c)]
+        rows.append((label, len(group), pct(len(group), len(claims))))
+    return ("Q22. Rules-eligible share for the autonomous tier (R15; ceiling)", [
+        table(["Check (cumulative)", "Claims", "Share of all"], rows),
+        table(["Historical outcome of eligible claims (reference, not a filter)", "Claims"],
+              Counter(c["outcome"] for c in group).most_common()),
+        "This is a ceiling. The rubric and confidence gates are untested on released data, and the release holds "
+        "no cold-chain list, expedite requests or temperature allegations.",
+    ])
+
+
+def q_clean_pod_unfiled(claims):
+    g = [c for c in claims if c["claim_type"] == "shortage" and c["pod_exception"] == "N" and c["amount_paid"] > 0]
+    unfiled = [c for c in g if c["recovery_filed"] != "Y"]
+    filed = [c for c in g if c["recovery_filed"] == "Y"]
+    paid_unfiled = sum(c["amount_paid"] for c in unfiled)
+    rate = sum(c["amount_recovered"] for c in filed) / sum(c["amount_paid"] for c in filed)
+    return ("Q23. Clean-POD shortages paid and never filed (E6a; Q18)", [
+        table(["Measure", "Value"], [
+            ("Paid clean-POD shortages never filed", len(unfiled)),
+            ("Amount paid on them, 6 months", money(paid_unfiled)),
+            ("Filed clean-POD shortage recovery rate (recovered ÷ paid)", f"{100 * rate:.1f}%"),
+            ("Paid × filed rate, 6 months", money(paid_unfiled * rate)),
+            ("…annualised", money(paid_unfiled * rate * 2)),
+        ]),
+    ])
+
+
+def q_am_gap(claims):
+    def rate(g):
+        return sum(c["amount_recovered"] for c in g) / sum(c["amount_paid"] for c in g)
+    am = [c for c in claims if c["decided_by_role"] == "account_manager" and c["amount_paid"] > 0]
+    team = [c for c in claims if c["decided_by_role"] in ("claims_specialist", "claims_lead") and c["amount_paid"] > 0]
+    paid = sum(c["amount_paid"] for c in am)
+    gap = rate(team) - rate(am)
+    ex = [c for c in am if c["claim_id"] != "NLC-26-0169"]
+    ex_benefit = sum(c["amount_paid"] for c in ex) * (rate(team) - rate(ex)) * 2
+    return ("Q24. Account-manager recovery gap (C4, E4; Q11)", [
+        table(["Measure", "Value"], [
+            ("Account-manager paid amount, 6 months", money(paid)),
+            ("Claims-team recovered ÷ paid (all paid)", f"{100 * rate(team):.1f}%"),
+            ("Account-manager recovered ÷ paid (all paid)", f"{100 * rate(am):.1f}%"),
+            ("Paid × rate gap, 6 months", money(paid * gap)),
+            ("…annualised", money(paid * gap * 2)),
+            ("Excluding NLC-26-0169: account-manager recovered ÷ paid", f"{100 * rate(ex):.1f}%"),
+            ("Excluding NLC-26-0169: paid × rate gap, annualised", money(ex_benefit)),
+            ("Of account-manager paid amount, NLC-26-0169",
+             money(sum(c["amount_paid"] for c in am if c["claim_id"] == "NLC-26-0169"))),
+        ]),
+    ])
+
+
+def q_declined_case(claims):
+    c = next(c for c in claims if c["claim_id"] == "NLC-26-0169")
+    return ("Q25. The declined-cover case (G9b; Q12)", [
+        table(["Claim", "Claimed", "Paid", "Recovered", "Paid minus assumed deductible"], [
+            (c["claim_id"], money(c["amount_claimed"]), money(c["amount_paid"]), money(c["amount_recovered"]),
+             money(c["amount_paid"] - DEDUCTIBLE_ASSUMED))]),
+    ])
+
+
+def q_route_mix(claims):
+    esc = [c for c in claims if c["reefer_flag"] == "Y" or c["amount_claimed"] > DEDUCTIBLE_ASSUMED]
+    return ("Q26. Claims that escalate on triggers the release holds (R1, R4)", [
+        table(["Measure", "Value"], [
+            ("Reefer or claimed above the assumed deductible", len(esc)),
+            ("Share of damage and shortage claims", pct(len(esc), len(claims))),
+        ]),
+        "A floor: cold-chain, expedite and non-reefer temperature allegations are not in the release. "
+        "Reefer equipment stands in for R1.",
+    ])
+
+
 def main():
     claims = load()
     load_r2(claims)
     sections = [q(claims) for q in (q_volume, q_mix, q_cycle, q_stages, q_finance, q_weekday,
                                     q_size, q_approval, q_recovery, q_recovery_by_type, q_am,
-                                    q_insurer, q_docs, q_outcomes, q_threshold_basis, q_reefer, q_insurer_clock, q_clean_pod, q_docs_deadline, q_docs_by_type, q_filing_window)]
+                                    q_insurer, q_docs, q_outcomes, q_threshold_basis, q_reefer, q_insurer_clock, q_clean_pod, q_docs_deadline, q_docs_by_type, q_filing_window, q_rules_eligible, q_clean_pod_unfiled, q_am_gap, q_declined_case, q_route_mix)]
     parts = [
         "# Data-vs-claims results (releases 1 and 2)",
         "> Fictional engagement for portfolio purposes. All data is synthetic.",
