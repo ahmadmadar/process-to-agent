@@ -511,6 +511,8 @@ def q_am_gap(claims):
     team = [c for c in claims if c["decided_by_role"] in ("claims_specialist", "claims_lead") and c["amount_paid"] > 0]
     paid = sum(c["amount_paid"] for c in am)
     gap = rate(team) - rate(am)
+    ex = [c for c in am if c["claim_id"] != "NLC-26-0169"]
+    ex_benefit = sum(c["amount_paid"] for c in ex) * (rate(team) - rate(ex)) * 2
     return ("Q24. Account-manager recovery gap (C4, E4; Q11)", [
         table(["Measure", "Value"], [
             ("Account-manager paid amount, 6 months", money(paid)),
@@ -518,6 +520,8 @@ def q_am_gap(claims):
             ("Account-manager recovered ÷ paid (all paid)", f"{100 * rate(am):.1f}%"),
             ("Paid × rate gap, 6 months", money(paid * gap)),
             ("…annualised", money(paid * gap * 2)),
+            ("Excluding NLC-26-0169: account-manager recovered ÷ paid", f"{100 * rate(ex):.1f}%"),
+            ("Excluding NLC-26-0169: paid × rate gap, annualised", money(ex_benefit)),
             ("Of account-manager paid amount, NLC-26-0169",
              money(sum(c["amount_paid"] for c in am if c["claim_id"] == "NLC-26-0169"))),
         ]),

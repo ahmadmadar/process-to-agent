@@ -3,7 +3,7 @@
 Northline Freight is a fictional client. All claim data is synthetic.
 
 Run from the repo root: .venv/bin/python engagement/04-business-case/model.py
-Rulings: BC1 to BC14 in docs/consultant-decisions.md.
+Rulings: BC1 to BC16 in docs/consultant-decisions.md.
 """
 
 import re
@@ -33,7 +33,17 @@ SPIKE_EVALS_PER_CLAIM = 2
 HORIZON_YEARS = 3
 DISCOUNT_RATE = 0.10
 TEAM_FTE = 1.5  # 1 forward-deployed engineer + 0.5 AI lead consultant
-CLIENT_HANDOVER_HOURS = None  # UNSET: consultant to set
+# conservative, base, optimistic (BC16)
+CLIENT_HANDOVER_HOURS = (80, 48, 24)
+HANDOVER_BREAKDOWN = [  # base build-up (BC16)
+    ("Claims lead", 16, "4 h training + about 12 h acceptance testing; edge cases (T2:L44)"),
+    ("Senior specialist", 12, "Acceptance testing on routine claims; escalation backup"),
+    ("Other two specialists", 8, "4 h training each (team size T2:L24)"),
+    ("AP analyst (finance)", 4, "Pre-approval removal and insurer consent gate (E1, E2, G9b)"),
+    ("Account managers", 4, "Expedite request briefing (E4, D5e); headcount unknown, lump sum"),
+]
+HANDOVER_SUBTOTAL = sum(h for _, h, _ in HANDOVER_BREAKDOWN)
+HANDOVER_ROUNDING = CLIENT_HANDOVER_HOURS[1] - HANDOVER_SUBTOTAL
 CLEAN_POD_HAIRCUT = 0.5
 
 
@@ -71,9 +81,8 @@ def data():
         "all_claims": (len(claims) + dc.LOSS_EXCLUDED) * annual,
         "pod_unfiled_paid": paid_sum([c for c in pod if c["recovery_filed"] != "Y"]) * annual,
         "pod_rate": ratio([c for c in pod if c["recovery_filed"] == "Y"]),
-        "am_benefit": paid_sum(am) * (ratio(team) - ratio(am)) * annual,
-        # same rate gap, with the declined-cover claim's amount removed (no double count)
-        "am_benefit_ex": paid_sum(am_ex) * (ratio(team) - ratio(am)) * annual,
+        # NLC-26-0169 is excluded from both the amount and the rate in every scenario (BC15)
+        "am_benefit": paid_sum(am_ex) * (ratio(team) - ratio(am_ex)) * annual,
         "insurer_once": declined["amount_paid"] - dc.DEDUCTIBLE_ASSUMED,
         "share_eligible": len(eligible) / len(claims),
         "share_escalate": len(escalate) / len(claims),
@@ -89,6 +98,7 @@ DAY_RATES = tuple(IN_HOUSE_DAY * m for m in (MARKUP_IN_HOUSE, MARKUP_CONSULTANCY
 # ------------------------------------------------- scenario pairing (BC13)
 # name: (conservative, base, optimistic, unit, label, citation)
 INPUTS = {
+    "handover_hours": (*CLIENT_HANDOVER_HOURS, "hours", "ASSUMPTION", "BC16; team size SOURCED T2:L24"),
     "loaded_rate": (*LOADED, "USD/hour", "ASSUMPTION", "BC9; BLS OEWS 43-9041 May 2023; BLS ECEC June 2026"),
     "handling_min": (HANDLING_MINUTES,) * 3 + ("minutes", "SOURCED", "BC2; T2:L66 (untimed estimate, excludes finance)"),
     "review_min": (15, 10, 5, "minutes", "ASSUMPTION", "BC3; G8b"),
@@ -101,7 +111,7 @@ INPUTS = {
                  "BC10; wage SOURCED (BLS OEWS 15-1252 May 2023), markup assumed"),
     "run_pct": (0.20, 0.175, 0.15, "of build/year", "ASSUMPTION", "BC8"),
     "pod_factor": (CLEAN_POD_HAIRCUT, 1.0, 1.0, "x observed rate", "ASSUMPTION", "BC12; E6a, Q18"),
-    "include_am": (0, 1, 1, "0/1", "SOURCED", "BC1; Q24"),
+    "include_am": (0, 1, 1, "0/1", "SOURCED", "BC1, BC15; Q24"),
     "include_insurer": (0, 0, 1, "0/1", "SOURCED", "BC14; Q25; once, year 1"),
 }
 
@@ -119,13 +129,12 @@ def run(p):
     agent = D["ds_claims"] * (p["handling_min"] - new_min) / 60 * p["loaded_rate"]
 
     pod = D["pod_unfiled_paid"] * D["pod_rate"] * p["pod_factor"]
-    am_key = "am_benefit_ex" if p["include_insurer"] else "am_benefit"
-    am = D[am_key] * p["include_am"]
+    am = D["am_benefit"] * p["include_am"]
     process = pod + am
     once = D["insurer_once"] * p["include_insurer"]
 
     build = p["person_weeks"] * DAYS_PER_WEEK * p["day_rate"]
-    handover = (CLIENT_HANDOVER_HOURS or 0) * p["loaded_rate"]
+    handover = p["handover_hours"] * p["loaded_rate"]
     upfront = build + handover
     tokens = D["all_claims"] * D["token_cost"] * EVALS_PER_CLAIM / SPIKE_EVALS_PER_CLAIM
     run_cost = build * p["run_pct"] + tokens
@@ -156,7 +165,7 @@ ROWS = [
     ("Agent labour savings, per year", "agent_labour"),
     ("Insurer case, once in year 1 (process)", "insurer_once"),
     ("Build cost", "build"),
-    ("Client handover cost (HOURS UNSET, shown as 0)", "handover"),
+    ("Client handover cost", "handover"),
     ("Model tokens, per year", "tokens"),
     ("Run cost incl. tokens, per year", "run_cost"),
     ("Payback months, agent only", "payback_agent"),
@@ -185,7 +194,7 @@ def sensitivity():
 
 NOTES = [
     "Client, claims and data are fictional.",
-    "CLIENT_HANDOVER_HOURS is UNSET: handover cost is shown as 0, which flatters payback and NPV.",
+    "Handover hours exclude G8b autonomous reviews, which are in review minutes.",
     "Process savings do not depend on the agent. Judge the agent on the agent-only rows.",
     "Not quantified: finance pre-approval removal and structured intake (E5). No time or cost inputs.",
     "Duplicate write-off excluded: the written-off amount is not sourced (T2:L68).",
@@ -229,17 +238,20 @@ def write_xlsx(results):
         ("DISCOUNT_RATE", DISCOUNT_RATE, "ASSUMPTION", "BC1"),
         ("EVALS_PER_CLAIM", EVALS_PER_CLAIM, "ASSUMPTION", "BC8"),
         ("TEAM_FTE", TEAM_FTE, "ASSUMPTION", "BC11"),
-        ("CLIENT_HANDOVER_HOURS", "UNSET", "ASSUMPTION", "BC11"),
         ("Damage + shortage claims per year", D["ds_claims"], "SOURCED", "Q1"),
         ("All claims per year", D["all_claims"], "SOURCED", "Q1, Q2"),
         ("Clean-POD unfiled paid per year", D["pod_unfiled_paid"], "SOURCED", "Q23"),
         ("Observed clean-POD recovery rate", D["pod_rate"], "SOURCED", "Q18, Q23"),
-        ("Account-manager benefit per year", D["am_benefit"], "SOURCED", "Q24"),
-        ("…excluding NLC-26-0169", D["am_benefit_ex"], "SOURCED", "Q24, Q25"),
+        ("Account-manager benefit per year, excl. NLC-26-0169", D["am_benefit"], "SOURCED", "Q24; BC15"),
         ("Insurer case above deductible", D["insurer_once"], "ASSUMPTION", "Q25; deductible assumed (T2:L16)"),
         ("Sonnet token cost per claim", D["token_cost"], "SOURCED", "spike/metrics.md"),
     ]
     sheet("Parameters", ["Parameter", "Value", "Label", "Citation"], fixed, (38, 16, 14, 50))
+    sheet("Handover", ["Role (base)", "Hours", "Basis", "Label"],
+          [(r, h, b, "ASSUMPTION") for r, h, b in HANDOVER_BREAKDOWN]
+          + [("Subtotal", HANDOVER_SUBTOTAL, "", ""),
+             ("Rounding up", HANDOVER_ROUNDING, "", "ASSUMPTION"),
+             ("Base total", CLIENT_HANDOVER_HOURS[1], "BC16", "ASSUMPTION")], (28, 10, 75, 16))
     sheet("Sensitivity", ["Input (one-way, base)", "Value", "Agent labour/year", "Payback agent",
                           "NPV agent", "Payback combined", "NPV combined"],
           sensitivity(), (22, 12, 18, 16, 16, 18, 16))
@@ -258,6 +270,8 @@ if __name__ == "__main__":
     write_xlsx(results)
     print("Loaded rates:", [f"{x:.2f}" for x in LOADED])
     print("Day rates (in-house, consultancy, premium):", [f"{x:.2f}" for x in DAY_RATES])
+    print("\nHANDOVER BREAKDOWN", [(r, h) for r, h, _ in HANDOVER_BREAKDOWN],
+          "subtotal", HANDOVER_SUBTOTAL, "rounding", HANDOVER_ROUNDING)
     print("\nINPUTS (conservative, base, optimistic)")
     for k, v in INPUTS.items():
         print(f"  {k}: " + " | ".join(show(x) for x in v[:3]))

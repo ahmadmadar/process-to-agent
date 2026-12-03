@@ -1412,3 +1412,29 @@ Decisions are the consultant's, given 2026-12-03. Claude drafted the rejected op
 - **Rationale:** The written-off amount is not sourced; no time or cost inputs exist for pre-approval or intake
 - **Citations:** Q23, Q24, Q25; G9b; T2:L66, T2:L68; T2:L16
 
+### BC15. NLC-26-0169 excluded from the account-manager gap
+
+- **Label:** SOURCED (Q24, Q25)
+- **Decision:** Remove NLC-26-0169 from the account-manager gap in every scenario. The insurer case stays in the optimistic scenario, once, as in BC14. Supersedes the high-case-only removal in BC14.
+- **Rejected options:** (a) Remove it in the optimistic scenario only.
+- **Rationale:** The base case annualised a single event. Drafted by Claude, awaiting confirmation; Claude also applied the removal to the rate as well as the paid amount.
+- **Citations:** Q24, Q25; BC14
+
+### BC16. Client handover hours
+
+- **Label:** ASSUMPTION (hours); SOURCED (team size, T2:L24)
+- **Decision:** CLIENT_HANDOVER_HOURS = 80 conservative, 48 base, 24 optimistic. Cost = hours x the same scenario's loaded rate. Reviews of autonomous decisions during the pilot (G8b) are in review minutes and stay out of this line. Account-manager headcount is unknown.
+
+| Role | Base hours | Basis |
+|---|---|---|
+| Claims lead | 16 | 4 h training + about 12 h acceptance testing. Owns escalations and expedite answers; knows the edge cases (T2:L44) |
+| Senior specialist | 12 | Acceptance testing on routine claims; escalation backup |
+| Other two specialists | 8 | 4 h training each: hold list, sign-off drafts, reminders |
+| AP analyst (finance) | 4 | Removal of pre-approval at or below $10,000 (E1, E2) and the insurer consent gate (G9b) |
+| Account managers | 4 | Group briefing on the expedite request and its limits (E4, D5e). Lump sum |
+| Total | 44, rounded to 48 | |
+
+- **Range:** Optimistic is training only with one combined testing pass. Conservative adds a second acceptance-testing round after fixes and refresher time during the pilot.
+- **Rejected options:** (a) Leave client time out (it hides the handover cost). (b) A single lump sum with no breakdown (it can't be defended to the CFO).
+- **Rationale:** The handover is a real client cost; a build-up by role can be challenged line by line.
+- **Citations:** T2:L24, T2:L44; E1, E2, E4, D5e, G8b, G9b; BC9, BC13

@@ -407,6 +407,8 @@ This is a ceiling. The rubric and confidence gates are untested on released data
 | Account-manager recovered ÷ paid (all paid) | 2.8% |
 | Paid × rate gap, 6 months | $41,218 |
 | …annualised | $82,437 |
+| Excluding NLC-26-0169: account-manager recovered ÷ paid | 4.5% |
+| Excluding NLC-26-0169: paid × rate gap, annualised | $46,979 |
 | Of account-manager paid amount, NLC-26-0169 | $60,296 |
 
 ## Q25. The declined-cover case (G9b; Q12)
