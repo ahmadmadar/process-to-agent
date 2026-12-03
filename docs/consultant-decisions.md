@@ -1186,3 +1186,112 @@ Rulings given on 2026-11-22, after the cold-FDE test on v1 (`handoff-v1.md`, 56 
 - **Rejected options:** (a) Count Q41 and Q18 as real gaps. (b) Edit v1 README now.
 - **Rationale:** Each has an interim behaviour (A1, A4), so each is a known open item, but the dependency does not cover the part the question exposed. Ground rule 7 keeps v1 unedited.
 - **Citations:** v1 `README.md` A1, A4, D1, D11; ground rule 7
+
+## Requirements v2 rulings (Day 2): EG1
+
+Ruling given on 2026-11-24. The decision is the consultant's, recorded as given. The rejected options and rationale were drafted by Claude and confirmed by the consultant without edits on 2026-12-03. v1 is not edited (ground rule 7); the ruling is applied in v2.
+
+### EG1. Unverifiable evidence is not grounds for a denial draft (cluster B)
+
+- **Date / step:** 2026-11-24, Day 2 / v2
+- **Type:** Requirements ruling (applies in v2)
+- **Resolves:** EG1 (`v2-gaps.md`) and cold-FDE cluster B (Q1, Q2, Q3)
+- **Refines:** v1 `rules.md` step 4, G7a, RB1, RB2, RB5
+- **Decision:**
+  1. A failed or unverifiable evidence item (RB1, RB2, RB5) never supports a `deny` draft. It only lowers `rubric_score` and so can fail gate 1 (R14).
+  2. The step-4 draft is the decision the claim would receive if its evidence held. The rationale names each unverified item.
+  3. A `deny` draft needs an affirmative ground, such as R9 or documents that contradict the claim. The full list of denial grounds is for cluster A (adjudication criteria) and is not set here.
+  4. **Q1:** a null `shipment_record` makes RB1 fail. It is not skipped and it does not pass.
+  5. **Q2 and Q3:** "received" means present on the claim. Quality and content are judged by RB2 and RB5, not by the documents check at step 2.
+- **Rejected options:** (a) No draft decision when evidence fails, with `decision` null on sign-off. (b) Leave either draft acceptable and specify only the route.
+- **Rationale:** On `NLC-26-0053` the same inputs produced a `deny` draft through R10 on one model and an `approve` draft through R14 on the other (EG1). Haiku 5.5 also drafted `approve` on 18 of the 19 autonomous* snapshots, and Sonnet 5.5 on all 19, so the ruling matches what both models mostly did. A denial draft built on missing evidence puts the COO's red line, a wrongful denial to a key account (T1:L36), in front of the specialist, who may anchor on it. Option (a) changes the v1 output schema, where `decision` is null only on escalate, and drops the G7a full draft. Option (b) closes nothing and would likely be raised again by the cold-FDE rerun. Folding in Q1 to Q3 keeps cluster B as one gap.
+- **Citations:** `v2-gaps.md` EG1; `handoff-v1-classification.md` Q1–Q3; v1 `rules.md` L56–60, L196–200, L251, L279–282; `spike/metrics.md`; T1:L36; G7a, G11, EV14
+- **Dependencies:** Cluster A sets the denial grounds that item 3 refers to. The v2 rerun tests whether Haiku 5.5 now matches Sonnet 5.5 on `NLC-26-0053`.
+
+## Requirements v2 rulings (2026-12-03): remaining cold-FDE gaps
+
+Claude proposed each ruling on a single sheet; the consultant accepted all without changes. Rejected options and rationale are drafted by Claude and awaiting confirmation. CF5 was applied (D1 and D11 widened). D to M are written into v2 as rules.
+
+### V2-A. Adjudication criteria
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Deny only on an affirmative ground (outside the filing window, documents contradict the claim, same goods already paid). Partial when documents support less than claimed. Otherwise approve at the claimed amount. `pod_exception` is noted, never decisive
+- **Rejected options:** Leaving the choice to model judgement
+- **Rationale:** v1 never said how to choose, so two builds could differ on the same claim
+
+### V2-C. Invoice value of the claimed goods
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Sum of invoice line values for the claimed units, excluding tax and freight. Unmatched goods are an invoice mismatch (R8)
+- **Rejected options:** Using the invoice total; including tax and freight
+- **Rationale:** One invoice total cannot value part of a shipment
+
+### V2-K. Model failure
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Retry once, then escalate to the claims lead (R17) with no decision
+- **Rejected options:** Retry without limit; route to sign-off
+- **Rationale:** A failure must not leave a claim unworked or produce an unreviewed draft
+
+### V2-D. Expedite answer
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** An answer is a recorded reply with status and next step. An autonomous approval counts as approved. No payment date while pre-approval is pending
+- **Rejected options:** Leaving "answer" undefined
+- **Rationale:** The SLA clock needs a testable closing event
+
+### V2-E. Documents on escalated claims
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** The person working the escalation requests them. No automatic reminders
+- **Rejected options:** Automatic reminders on escalated claims
+- **Rationale:** Escalated claims are person-owned
+
+### V2-F. Customer letters
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Fixed template approved by the claims lead; the agent fills fields only
+- **Rejected options:** Free-text letters from the agent
+- **Rationale:** Autonomous letters reach customers with no person in the loop
+
+### V2-G. Reversal after autonomous payment
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Claims lead sign-off queue, no draft decision, no recovery action by the agent
+- **Rejected options:** Agent drafts a recovery decision
+- **Rationale:** No approve, partial or deny value fits a reversal
+
+### V2-H. Insurer declines or partly consents
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Claims lead handles manually; no payment beyond recorded consent
+- **Rejected options:** Agent rules for insurer outcomes
+- **Rationale:** Liability judgement stays with a person
+
+### V2-IJ. Carrier filing
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** "Paid" means finance confirmed payment. Package holds claim documents and paid amount; specialist adds the carrier
+- **Rejected options:** Treating an issued instruction as paid; adding carrier fields to the input
+- **Rationale:** Gives step 7 a defined trigger without new integration
+
+### V2-L. Backup cover
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Lead names cover before a planned absence of both; otherwise the specialist team picks up the same day
+- **Rejected options:** No stated cover
+- **Rationale:** Same-day reefer pickup needs an owner
+
+### V2-M. New information on a person-owned claim
+
+- **Date / step:** 2026-12-03, v2
+- **Decision:** Attach and flag, no re-draft
+- **Rejected options:** Re-draft automatically
+- **Rationale:** Avoids overwriting a person's work
+
+### Scope cut to close the engagement
+
+- **Date / step:** 2026-12-03
+- **Decision:** The `claims-agent` Skill and the eval stay on v1 (an exception to the rule that the Skill follows the current requirements). No threshold calibration or repeat runs. Claude drafts the ADR and exec memo from the consultant's decisions.
+- **Rejected options:** Updating the Skill and rerunning the eval on v2.
+- **Rationale:** Fixed time limit for closing. Spike results are labelled v1.
